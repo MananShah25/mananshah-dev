@@ -166,6 +166,60 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "baremetal-triage-lab",
+    title: "Bare-Metal Triage Lab",
+    kind: "Personal project",
+    tagline:
+      "A miniature bare-metal AI-server data center on one laptop: servers provisioned from PXE boot into Kubernetes, then broken on purpose with a 12-fault catalog and diagnosed blind, by an automated triage tool and by me.",
+    highlights: ["PXE to Kubernetes, 3 servers hands-free", "12-fault catalog, triage 3/3 at 2.0s median", "Blind manual drill: 2 of 3 diagnosed"],
+    tags: ["KVM / libvirt", "PXE", "dnsmasq", "NetBox", "K3s", "Redfish", "cloud-init", "Python"],
+    // Local repo only, not pushed yet: add `github` here once it's public
+    links: {},
+    categories: ["test-automation", "software"],
+    caseStudy: {
+      problem:
+        "Reading about PXE boot or Kubernetes node failures is different from being handed three broken servers with no hints. I wanted honest, hands-on evidence of the day-to-day work behind AI infrastructure roles: provisioning compute from bare metal, keeping an inventory system as the source of truth, operating a cluster, and diagnosing failures under uncertainty.",
+      flow: [
+        { label: "Power on", detail: "Through a Redfish BMC emulator, the same API real server hardware exposes" },
+        { label: "DHCP", detail: "dnsmasq leases the address NetBox says this server should have" },
+        { label: "PXE boot", detail: "TFTP serves a signed GRUB bootloader over the network" },
+        { label: "First boot", detail: "cloud-init sets the hostname, SSH key and Kubernetes agent" },
+        { label: "Cluster join", detail: "The server joins the K3s cluster" },
+        {
+          label: "Qualified",
+          detail: "Five checks across Redfish, SSH, virsh and kubectl, including a real test pod",
+        },
+      ],
+      approach: [
+        "A nested virtualization lab on one Apple Silicon Mac: an Ubuntu VM with real KVM acceleration running three \"bare-metal\" servers on a private bridge network, never connected to the Mac's real network.",
+        "NetBox (DCIM and IPAM) is the single source of truth: DHCP and DNS records are generated from it every time, never edited by hand.",
+        "A deployment state machine walks each server from registered through DHCP, power on, PXE, first boot and cluster join to qualified, logging every stage.",
+        "A 12-fault catalog of realistic failures, from a typo'd MAC address and an MTU mismatch to clock skew, a dead network link, a disk failure and out-of-date firmware, each with real inject and revert steps and a runbook.",
+        "An automated triage tool collects evidence from dnsmasq and nginx logs, SSH, kubectl, Redfish and NetBox, classifies it against known signatures, opens a ticket in SQLite and writes a handoff report grouped by the team that owns the fix.",
+        "A blind mode seals a random set of faults, one per server, so both the tool and I can be tested without knowing what is broken.",
+      ],
+      myRole:
+        "I designed the architecture and scope, made every cut-or-fallback call when a phase ran over its time box, verified every result against live evidence, and ran the blind manual drill myself with only standard command-line tools. The code was written by Claude Code under my direction.",
+      results: {
+        rows: [
+          { metric: "Power-on to Kubernetes Ready (one server alone)", value: "6m 26s" },
+          { metric: "Same, three servers at once on 6 vCPUs (median)", value: "~20 min" },
+          { metric: "Automated triage, blind drill", value: "3 / 3 · 2.0s median" },
+          { metric: "My blind manual diagnosis", value: "2 / 3 · ~13 min median" },
+          { metric: "Faults verified live with a real symptom", value: "10 of 12" },
+          { metric: "Runbooks written", value: "12" },
+        ],
+        note: "The fault I missed was a wrong PXE boot filename on a server that was running fine. It only breaks the next time that server boots from scratch, so every live health check passed. That miss showed the difference between runtime health monitoring and configuration auditing, which is why I count it among the most useful results.",
+      },
+      limitations: [
+        "The BMC and firmware are emulated and the network is a software bridge inside one VM. Protocol behavior is real, but there is no physical hardware.",
+        "IPMI could not be made to work in this environment; the failure was isolated to a third-party library's socket handling, so Redfish is the one BMC interface.",
+        "Two of the 12 faults have working inject and revert steps, but their textbook symptom was not reproduced live, for documented reasons.",
+        "Open bug: a true cold power-cycle showed the UEFI firmware never registered a boot entry for its own disk. After a time-boxed investigation, it is documented as a next step rather than claimed as fixed.",
+      ],
+    },
+  },
+  {
     slug: "inspection-station",
     title: "Automated Inspection & Reject Station",
     kind: "Personal project",
