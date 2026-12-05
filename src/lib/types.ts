@@ -7,6 +7,8 @@ export type ProjectLinks = {
 export type CaseStudy = {
   credits?: string;
   problem: string;
+  // Optional step-by-step diagram shown before Approach; `loop` marks a step that repeats until it passes
+  flow?: { label: string; detail: string; loop?: string }[];
   approach: string[];
   myRole?: string;
   results?: {
@@ -16,6 +18,8 @@ export type CaseStudy = {
   limitations?: string[];
 };
 
+export type ProjectCategory = "ai-ml" | "test-automation" | "software";
+
 export type Project = {
   slug: string;
   title: string;
@@ -24,6 +28,8 @@ export type Project = {
   highlights: string[];
   tags: string[];
   links: ProjectLinks;
+  // Filter tabs on the home page; a project can sit in more than one
+  categories: ProjectCategory[];
   // Present only on featured projects, which get their own page
   caseStudy?: CaseStudy;
 };

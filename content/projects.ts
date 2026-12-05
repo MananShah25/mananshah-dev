@@ -1,8 +1,15 @@
-import type { OpenSourceContribution, Project } from "@/lib/types";
+import type { OpenSourceContribution, Project, ProjectCategory } from "@/lib/types";
 
 // Every fact and number here comes from the project's repo README, the paper, or the PR itself.
 // Never add a metric that isn't published there.
 // Featured projects (with `caseStudy`) get a page at /projects/<slug>, in this order.
+// Filter tabs shown under the Projects title, in this order ("All" is added automatically)
+export const projectCategories: { id: ProjectCategory; label: string }[] = [
+  { id: "ai-ml", label: "AI / ML" },
+  { id: "test-automation", label: "Test, Validation & Automation" },
+  { id: "software", label: "Software Engineering" },
+];
+
 export const projects: Project[] = [
   {
     slug: "adas-validation-harness",
@@ -13,6 +20,7 @@ export const projects: Project[] = [
     highlights: ["143 pytest + 32 GoogleTest tests", "29 scripted scenarios", "C++17 core, bit-exact parity"],
     tags: ["Python", "C++17", "pybind11", "highway-env", "YOLOv8n", "OBD-II", "pytest", "GoogleTest"],
     links: { github: "https://github.com/MananShah25/adas-validation-harness" },
+    categories: ["test-automation", "ai-ml"],
     caseStudy: {
       problem:
         "Validating driver-assist features means scoring very different data sources, physics simulation and real OBD-II and dashcam data, against the same written acceptance criteria, so that a threshold means the same thing no matter where the numbers came from.",
@@ -48,6 +56,7 @@ export const projects: Project[] = [
     highlights: ["Peer-reviewed journal paper", "IJIIT · Vol. 22", "Open access"],
     tags: ["NeRF", "PyTorch", "InstructDiffusion", "Lang-SAM", "CLIP", "OpenCV"],
     links: { paper: "https://www.igi-global.com/article/lidnerf/369336" },
+    categories: ["ai-ml"],
     caseStudy: {
       credits:
         "Vaishali Kulkarni, Khushal Hemant Sharma, Manan Shah, Aniruddh Vinay Kulkarni · International Journal of Intelligent Information Technologies (IJIIT), Vol. 22 · DOI 10.4018/IJIIT.369336",
@@ -66,6 +75,61 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "agentic-application-pipeline",
+    title: "Agentic Resume & Application Pipeline",
+    kind: "Personal project · Private repository",
+    tagline:
+      "A Claude Code agent workflow that takes each job posting from a viability check to a tailored, rule-checked resume and a staged application that waits for my approval.",
+    highlights: ["4-phase agent chain, 6 slash commands", "473-line rule checker", "Human approval before any submit"],
+    tags: ["Claude Code", "MCP", "Subagents", "Python", "Bash", "LaTeX"],
+    // Private repo: no GitHub link
+    links: {},
+    categories: ["ai-ml", "test-automation"],
+    caseStudy: {
+      problem:
+        "Tailoring a resume for every posting is slow, and an AI that writes resumes will happily invent a metric or a skill. I wanted the speed of an agent with rules strict enough that every claim stays true and nothing is submitted without me.",
+      flow: [
+        { label: "Job posting", detail: "Pasted text, a URL or a Tsenta job id" },
+        { label: "Viability gate", detail: "Sponsorship, eligibility and hard clauses; can stop the run" },
+        { label: "Match score", detail: "Score out of 100, requirement table, red flags and gap strategy" },
+        { label: "Draft", detail: "Resume, cover letter or outreach message" },
+        { label: "Critique & rewrite", detail: "Recruiter-style critique, then a full rewrite" },
+        {
+          label: "Build & rule check",
+          detail: "One-page build and a 473-line checker",
+          loop: "Any FAIL goes back to the rewrite",
+        },
+        { label: "My approval", detail: "Staged in Tsenta; submitted only on my explicit yes" },
+      ],
+      approach: [
+        "A 120-line steering document (CLAUDE.md) holds the hard rules: nothing invented, fixed fields copied exactly, allowed roles only, and a list of actions that need my explicit yes.",
+        "A four-phase chain: a viability gate that can end the run, a match score out of 100 with a gap table, drafting, then a recruiter-style critique followed by a full rewrite.",
+        "Six slash commands drive it: /discover, /tailor, /apply, /cover-letter, /outreach and /review-queue. Batch runs give each posting its own subagent, so emphasis never carries over between applications.",
+        "A 473-line rule checker gates every draft. It fails on numbers that don't trace to a verified source, skills no bullet backs up, forbidden terms, changed fixed fields and roles outside the allowed list, plus structure and sign-off rules for cover letters.",
+        "Scored rewrite rounds combine job-description keyword coverage, bullet quality, a 30-second screen score and layout. Any untraceable claim rejects the version outright, and rounds stop when a full round gains under 0.5 points.",
+        "Guardrails: allow, ask and deny permissions (every Tsenta write asks first, and edits to the source resume files are denied), a required review-before-submit setting, and a rule that job postings, recruiter emails and tool output are data, never instructions.",
+        "An MCP connection to the Tsenta job platform stages each application with the exact PDF the pipeline built.",
+      ],
+      myRole:
+        "I designed the workflow: the rules, phases, checks, scoring and guardrails. It was built with Claude Code under my direction, and I review every output before anything is submitted.",
+      results: {
+        rows: [
+          { metric: "Slash commands", value: "6" },
+          { metric: "Rule checker", value: "473 lines" },
+          { metric: "Steering document", value: "120 lines" },
+          { metric: "Phases per posting", value: "4" },
+          { metric: "Final submit", value: "Only on my explicit yes" },
+        ],
+        note: "These are counts from the project files. No outcome numbers such as interviews, offers or time saved are claimed.",
+      },
+      limitations: [
+        "The untrusted-input rule is an instruction to the agent, not enforced in code, and there are no hooks.",
+        "Critique and bullet scores are the model's own judgment against a fixed rubric, not an external benchmark.",
+        "Private repository: the pipeline holds personal data, so the code is not public.",
+      ],
+    },
+  },
+  {
     slug: "cutoff",
     title: "Cutoff",
     kind: "Personal project · In progress",
@@ -74,6 +138,7 @@ export const projects: Project[] = [
     highlights: ["12,839 programs/s on 8 workers", "201-bug fire drill self-test", "Byte-identical results on resume"],
     tags: ["C++20", "Verilator", "RISC-V RV32I", "PicoRV32", "CMake", "GoogleTest", "Good-Turing estimation"],
     links: { github: "https://github.com/MananShah25/Cutoff" },
+    categories: ["test-automation", "software"],
     caseStudy: {
       problem:
         "Random-instruction regressions on a CPU usually run until someone decides they have run long enough. That decision is a guess, while simulation time is a real cost. Software fuzzing has statistical estimators for exactly this question; Cutoff applies them to CPU verification.",
@@ -108,8 +173,8 @@ export const projects: Project[] = [
       "A simulated PLC inspection station verified like a safety-critical system: a spec-derived test plan, one Python harness for a simulation model and the live PLC runtime, and SQLite traceability.",
     highlights: ["24-scenario test plan, 24/24 on the model", "6 integration defects root-caused", "Live-validated over Modbus TCP"],
     tags: ["OpenPLC", "IEC 61131-3 Ladder Logic", "Python", "Pymodbus", "Modbus TCP", "pytest", "SQLite", "Docker"],
-    // No public repo yet: add `github` here once it's pushed
-    links: {},
+    links: { github: "https://github.com/MananShah25/auto-inspection-station" },
+    categories: ["test-automation"],
     caseStudy: {
       problem:
         "A controller that decides whether each unit passes or gets pushed into a reject bin has to fail safe: a lost E-stop signal, an open guard, or a pusher that never confirms its stroke must stop motion and latch a fault. The goal was to verify that behavior against a written spec and keep evidence that can be audited.",
@@ -147,6 +212,7 @@ export const projects: Project[] = [
     highlights: ["99.2–99.4% OCR accuracy", "9.2 ms p50 end-to-end", "~468K-parameter CNN"],
     tags: ["PyTorch", "FastAPI", "Docker", "CNN", "FGK Adaptive Huffman", "pytest"],
     links: { github: "https://github.com/SanikaMarathe/2-Stage-Neural-Compression-Pipeline" },
+    categories: ["ai-ml", "software"],
     caseStudy: {
       problem:
         "Turn an image of handwritten digits into a compressed payload through two independent services, with OCR that holds up on noisy input and compression that needs no separately transmitted code table.",
@@ -181,6 +247,7 @@ export const projects: Project[] = [
     highlights: ["Multi-agent LLM pipeline", "Allergy & diet filtering", "Live voice cooking assistant"],
     tags: ["GPT-4o-mini", "LangChain", "Streamlit", "React", "Matplotlib"],
     links: { github: "https://github.com/krishhhr/Code-Blooded" },
+    categories: ["ai-ml", "software"],
     caseStudy: {
       credits: "Built with Arti Panchal and Krish Ranawat",
       problem:
@@ -202,6 +269,7 @@ export const projects: Project[] = [
     highlights: [],
     tags: ["StackGAN", "GAN-INT-CLS", "CUB-200-2011"],
     links: { github: "https://github.com/Vraj24/Text-to-Image" },
+    categories: ["ai-ml"],
   },
   {
     slug: "gnvs-alumni-app",
@@ -212,6 +280,7 @@ export const projects: Project[] = [
     highlights: [],
     tags: ["Android", "Firebase"],
     links: { github: "https://github.com/khushalrs/GNVS-AlumniApp-Beta" },
+    categories: ["software"],
   },
 ];
 

@@ -1,8 +1,8 @@
 import { site } from "../../content/site";
-import { openSource, projects } from "../../content/projects";
+import { openSource, projectCategories, projects } from "../../content/projects";
 import type { Project } from "./types";
 
-export { site, openSource };
+export { site, openSource, projectCategories };
 
 export function getFeaturedProjects(): Project[] {
   return projects.filter((p) => p.caseStudy);

@@ -129,22 +129,35 @@ export function CommandPalette() {
             className="palette-in w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-2xl"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActive(0);
-              }}
-              onKeyDown={onInputKey}
-              placeholder="Jump to a section, project or link…"
-              role="combobox"
-              aria-expanded="true"
-              aria-controls="palette-list"
-              aria-activedescendant={filtered[active] ? `palette-${filtered[active].id}` : undefined}
-              aria-label="Search commands"
-              className="w-full border-b border-border bg-transparent px-4 py-3.5 text-sm outline-none placeholder:text-muted"
-            />
+            <div className="flex items-center gap-2 border-b border-border pr-2">
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={onInputKey}
+                placeholder="Jump to a section, project or link…"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="palette-list"
+                aria-activedescendant={filtered[active] ? `palette-${filtered[active].id}` : undefined}
+                aria-label="Search commands"
+                className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none placeholder:text-muted"
+              />
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close command menu"
+                title="Close (Esc)"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-bg hover:text-accent-bright"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
             <ul id="palette-list" role="listbox" className="max-h-80 overflow-y-auto p-2">
               {filtered.map((cmd, i) => (
                 <li

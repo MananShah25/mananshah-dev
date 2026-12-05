@@ -34,6 +34,12 @@ export function CaseStudy({ project, caseStudy }: { project: Project; caseStudy:
         <p>{caseStudy.problem}</p>
       </Block>
 
+      {caseStudy.flow && (
+        <Block title="How it works">
+          <Flow steps={caseStudy.flow} />
+        </Block>
+      )}
+
       <Block title="Approach">
         <List items={caseStudy.approach} />
       </Block>
@@ -98,5 +104,43 @@ function List({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Vertical step diagram: numbered nodes joined by a line, the last step highlighted
+function Flow({ steps }: { steps: NonNullable<CaseStudyContent["flow"]> }) {
+  return (
+    <ol className="relative flex flex-col gap-3">
+      {steps.map((step, i) => {
+        const last = i === steps.length - 1;
+        return (
+          <li key={step.label} className="relative flex gap-4">
+            {!last && (
+              <span aria-hidden="true" className="absolute left-[15px] top-9 h-[calc(100%-1.5rem)] w-0.5 bg-accent-bright/40" />
+            )}
+            <span
+              className={`relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold ${
+                last ? "border-accent bg-accent text-accent-contrast" : "border-accent-bright bg-bg text-accent-bright"
+              }`}
+            >
+              {i + 1}
+            </span>
+            <div
+              className={`flex-1 rounded-lg border px-4 py-2.5 ${
+                last ? "border-accent bg-accent/10" : "border-border bg-surface"
+              }`}
+            >
+              <p className="font-semibold text-text">{step.label}</p>
+              <p className="text-sm">{step.detail}</p>
+              {step.loop && (
+                <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-accent-bright">
+                  <span aria-hidden="true">↺</span> {step.loop}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
